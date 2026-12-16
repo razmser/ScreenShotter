@@ -56,7 +56,7 @@ The test target (`Tests/ScreenshotterTests`) covers:
 - Canvas annotations, hit-testing, moving, resizing, and styling (`AnnotationEditingTests.swift`)
 - Undo/redo change tracking and hotkey conflict detection/retry (`EditorChangeTrackingTests.swift`)
 - Editor window lifecycle (`EditorLifecycleTests.swift`)
-- Screen Recording permission error handling and `tccutil` reset flow (`ScreenRecordingPermissionTests.swift`)
+- Screen Recording permission request at launch, error handling, and `tccutil` reset flow (`ScreenRecordingPermissionTests.swift`)
 
 > [!NOTE]
 > The OCR/QR tests use macOS Vision and Core Image services. Run them from a normal local terminal rather than a restricted shell sandbox.
@@ -66,9 +66,9 @@ The test target (`Tests/ScreenshotterTests`) covers:
 macOS ties the **Screen & System Audio Recording** permission to the app bundle's code signature:
 
 - **Default local builds**: `scripts/build-app.sh` automatically selects the first `Apple Development` certificate in your keychain (by SHA-1 hash, with `--timestamp=none` so builds work offline). Because the designated requirement stays stable, your Screen Recording permission survives rebuilds.
-- **Ad-hoc builds**: If no `Apple Development` identity is found—or if you set `SIGN_IDENTITY=-`—the app is ad-hoc signed. Every rebuild produces a new CDHash, so macOS will reject captures until you reset and re-grant Screen Recording permission.
+- **Ad-hoc builds**: If no `Apple Development` identity is found—or if you set `SIGN_IDENTITY=-`—the app is ad-hoc signed. Every rebuild produces a new CDHash, so each rebuild asks for Screen Recording permission again at launch until you reset and re-grant it.
 
-If captures fail after switching between signed, ad-hoc, or release builds even though ScreenShotter looks enabled in System Settings, trigger a capture and click **Reset Permission…** in the error dialog (see [Troubleshooting](../README.md#troubleshooting)).
+If ScreenShotter keeps asking for the permission after switching between signed, ad-hoc, or release builds even though it looks enabled in System Settings, click **Reset Permission…** in its permission request (see [Troubleshooting](../README.md#troubleshooting)). The request offers that only to an app with ScreenShotter's bundle identifier, the one whose permission the reset clears—not to a copy with another identifier or to the bare executable.
 
 ## Notarization & releases
 
@@ -100,7 +100,7 @@ Pushing a version tag matching `v*.*.*` triggers [`.github/workflows/release.yml
 
 ```text
 Sources/Screenshotter/
-├── main.swift                      # Entry point & --compile-text-model helper mode
+├── main.swift                      # Entry point & helper modes (--compile-text-model, --check-screen-recording-permission)
 ├── AppDelegate.swift               # Menu bar item, Dock presence, capture orchestration
 ├── ScreenCapture.swift             # ScreenCaptureKit display & window capture
 ├── AreaSelection.swift             # Frozen multi-display selection overlay & ⌥-trim
@@ -115,7 +115,8 @@ Sources/Screenshotter/
 ├── Shortcut.swift                  # Key code / modifier representation & display formatting
 ├── SystemShortcut.swift            # macOS symbolic hotkey lookup & disabling
 ├── SystemSettingsNames.swift       # Localized names for macOS shortcuts
-├── ScreenRecordingPermission.swift # Permission error alerts & scoped tccutil reset
+├── ScreenRecordingPermission.swift # Permission request at launch, restart once granted, error alerts & scoped tccutil reset
+├── PermissionRequestView.swift     # SwiftUI permission request shown until access is granted
 ├── CaptureGlyph.swift              # Vector capture glyph & selection cursor
 ├── StatusIcon.swift                # Menu bar icon & conflict badge
 ├── Toast.swift                     # Floating HUD status notifications

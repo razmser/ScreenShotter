@@ -28,7 +28,7 @@ Or download the latest archive from [Releases](https://github.com/razmser/Screen
 ## First-time setup
 
 1. **Grant Screen Recording permission**
-   On first launch, macOS prompts for **Screen & System Audio Recording** (**System Settings → Privacy & Security → Screen & System Audio Recording**). Every capture mode requires it—not just video recording. Enable ScreenShotter and relaunch the app. (Accessibility permission is not required.)
+   Every capture mode requires **Screen & System Audio Recording** permission—not just video recording—so ScreenShotter asks for it at launch and starts only once it has it. Click **Allow** (or **Quit** to leave), then enable ScreenShotter in **System Settings → Privacy & Security → Screen & System Audio Recording**. ScreenShotter opens as soon as it's allowed, so if macOS offers **Quit & Reopen**, you can pick either answer; if ScreenShotter doesn't come back after that, open it again. If ScreenShotter isn't listed there, quit System Settings and try again, or add it with **+**. (Accessibility permission is not required.)
 2. **Resolve shortcut conflicts**
    The defaults `⇧⌘3`, `⇧⌘4`, and `⇧⌘5` intentionally match macOS's built-in screenshot shortcuts. While macOS's shortcuts are enabled, ScreenShotter badges its menu bar icon and flags each conflict in **Settings → Shortcuts**. Click **Unassign system** next to a conflicting shortcut to disable macOS's copy, record a different shortcut of your own, or disable them manually in **System Settings → Keyboard → Keyboard Shortcuts → Screenshots**.
 
@@ -109,11 +109,13 @@ Open **Settings…** from the menu bar icon, or press `⌘,` in an editor window
 
 ### Screen Recording permission fails after updating or switching builds
 
-macOS binds Screen Recording permission to the app's code signature. Switching to a differently signed or ad-hoc build can leave ScreenShotter toggled on in System Settings while captures still fail, and toggling it off and on often does not clear the stale entry.
+macOS binds Screen Recording permission to the app's code signature. Switching to a differently signed or ad-hoc build can leave ScreenShotter toggled on in System Settings while it keeps asking for the permission at launch, and toggling it off and on often does not clear the stale entry.
 
-1. Trigger any capture and click **Reset Permission…** in the error dialog. This clears *only* ScreenShotter's Screen Recording entry—other apps are untouched.
-2. Click **Open System Settings** in the next dialog and enable ScreenShotter. If it isn't listed, click **+** and select the app at the path shown in the dialog.
-3. Save any open screenshots, then quit and relaunch ScreenShotter.
+1. Launch ScreenShotter and click **Allow**. In System Settings, ScreenShotter is already on.
+2. Quit System Settings, or open ScreenShotter again, to bring its permission request back, and click **Reset Permission…** in it. This clears *only* ScreenShotter's Screen Recording entry—other apps are untouched.
+3. Click **Allow** again and enable ScreenShotter in System Settings. If it isn't listed, quit System Settings and try again, or click **+** and select the app at the path shown in the request.
+
+If a capture fails for lack of permission while ScreenShotter is running, its error dialog offers the same **Reset Permission…**.
 
 If resetting fails, open **System Settings → Privacy & Security → Screen & System Audio Recording**, remove ScreenShotter with **−**, add it back with **+**, enable it, and relaunch.
 
