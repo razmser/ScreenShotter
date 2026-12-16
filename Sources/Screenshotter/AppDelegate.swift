@@ -15,6 +15,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Read now: the launch event is gone by the time the permission is granted.
+        let launchedAsLoginItem = launchedAsLoginItem()
+        ScreenRecordingPermission.whenGranted { [self] in start(openingSettings: !launchedAsLoginItem) }
+    }
+
+    private func start(openingSettings: Bool) {
         NSApp.mainMenu = makeMainMenu()
         setupStatusItem()
         TextRecognition.keepModelReady()
@@ -34,10 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .sink { [weak self] conflicts in self?.updateStatusIcon(hasFailedShortcuts: !conflicts.isEmpty) }
             .store(in: &cancellables)
 
-        if !CGPreflightScreenCaptureAccess() {
-            CGRequestScreenCaptureAccess()
-        }
-        if !launchedAsLoginItem() { openSettings() }
+        if openingSettings { openSettings() }
     }
 
     /// Starting at login should stay in the menu bar; any other launch is the user opening the app.
@@ -298,6 +301,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        // Before the app has started, the permission request is all there is to show.
+        if ScreenRecordingPermission.showRequest() { return false }
         let editorWindows = editors.compactMap(\.window)
         let frontEditor = sender.orderedWindows.first { window in
             editorWindows.contains { $0 === window }
