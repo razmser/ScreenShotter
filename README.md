@@ -4,73 +4,135 @@
 
 <h1 align="center">ScreenShotter</h1>
 
-A native macOS screenshot tool:
-shortcut → (optional) edit → copy to clipboard / save to folder.
+<p align="center">
+  A lightweight, native macOS screenshot, annotation, OCR/QR, and screen recording tool.<br>
+  <strong>Shortcut → optional editor → clipboard or folder.</strong>
+</p>
 
-![Editor toolbar with the Settings window](docs/screenshotter.png)
+<p align="center">
+  <img src="docs/screenshotter.png" alt="ScreenShotter editor toolbar and Settings window">
+</p>
 
-Requires macOS 14+ on Apple silicon.
-Properly tested only on 26.5.2.
+**Requirements:** macOS 14+ on Apple silicon (macOS 15+ for screen recording). Tested primarily on macOS 26.5.2.
 
 ## Install
+
+Using Homebrew:
 
 ```sh
 brew install --cask razmser/tap/screenshotter
 ```
 
-Or download the zip from [Releases](https://github.com/razmser/ScreenShotter/releases)
-and move `ScreenShotter.app` to `/Applications`.
+Or download the latest archive from [Releases](https://github.com/razmser/ScreenShotter/releases) and move `ScreenShotter.app` to `/Applications`.
 
-## Usage
+## First-time setup
 
-| Default shortcut | Action |
-| --- | --- |
-| ⇧⌘3 | Capture the screen under the mouse |
-| ⇧⌘4 | Capture an area |
-| ⇧⌘5 | Record the screen |
-| ⇧⌘7 | Capture text/QR: select an area, its text or QR code contents is copied to clipboard |
+1. **Grant Screen Recording permission**
+   On first launch, macOS prompts for **Screen & System Audio Recording** (**System Settings → Privacy & Security → Screen & System Audio Recording**). Every capture mode requires it—not just video recording. Enable ScreenShotter and relaunch the app. (Accessibility permission is not required.)
+2. **Resolve shortcut conflicts**
+   The defaults `⇧⌘3`, `⇧⌘4`, and `⇧⌘5` intentionally match macOS's built-in screenshot shortcuts. While macOS's shortcuts are enabled, ScreenShotter badges its menu bar icon and flags each conflict in **Settings → Shortcuts**. Click **Unassign system** next to a conflicting shortcut to disable macOS's copy, record a different shortcut of your own, or disable them manually in **System Settings → Keyboard → Keyboard Shortcuts → Screenshots**.
 
-For area capture (⇧⌘4) and screen recording (⇧⌘5):
+## Capturing
 
-- Drag to select an area.
-- Click to select the whole display.
-- Double-click to select the window under the cursor.
+Trigger captures via global shortcuts or from the menu bar icon:
 
-For screenshots, hold ⌥ when releasing to trim uniform margins. Press Esc or
-right-click to cancel.
+| Action | Default shortcut | What it does |
+| --- | --- | --- |
+| **Capture screen** | `⇧⌘3` | Captures the display currently under the mouse pointer |
+| **Capture area** | `⇧⌘4` | Captures a region, display, or single window |
+| **Record screen** *(macOS 15+)* | `⇧⌘5` | Records a region, display, or single window to MP4; press again to stop |
+| **Capture text/QR** | `⇧⌘7` | Extracts QR code contents or text (on-device OCR) and copies it to the clipboard |
 
-Screen recording requires macOS 15+. Press ⇧⌘5 again or click ⏹ in the menu bar
-to stop. Recordings are saved as MP4 files in the screenshots folder.
+### Selecting an area, display, or window
 
-Unassign system shortcuts in System Settings → Keyboard → Keyboard Shortcuts → Screenshots to avoid conflicts.
+Applies to **Capture area** (`⇧⌘4`), **Capture text/QR** (`⇧⌘7`), and **Record screen** (`⇧⌘5`):
 
-## Build & run
+- **Drag** to select a region (dimensions are shown in pixels).
+- **Click** without dragging to pick the entire display.
+- **Double-click** to capture or record the window under the cursor on its own, even if other windows cover it.
+- **Hold `⌥` when releasing a drag** to automatically trim uniform margins (for example, solid window chrome or flat background around a dialog).
+- **Press `Esc` or right-click** to cancel.
+
+### Text & QR capture (`⇧⌘7`)
+
+Select any region, display, or window: if one or more QR codes are present, their decoded values are copied; otherwise ScreenShotter runs on-device Apple Vision OCR with automatic language detection and copies the recognized text.
+
+### Screen recording (`⇧⌘5`, macOS 15+)
+
+Records H.264 video at up to 60 fps straight to an MP4 file in your screenshots folder, with optional click highlights (**Show clicks** in Settings).
+
+- **Stop recording:** press `⇧⌘5` again, click `⏹` in the menu bar (shown automatically while recording even if the menu bar icon is hidden), or use macOS's system screen-sharing indicator.
+- **After stopping:** follows your **After capture** setting—**Open editor** opens the MP4 in its default app (QuickTime Player by default, ready to trim), while **Copy to clipboard** and **Copy and save** also place the saved MP4 file on the clipboard.
+
+## Editor
+
+By default, screenshots open in the built-in editor. Multiple editor windows can be open at once.
+
+### Tools & shortcuts
+
+Single-key shortcuts switch tools whenever you aren't typing text:
+
+| Key | Tool | Notes |
+| --- | --- | --- |
+| `V` | **Select** | Move or resize marks; double-click text to edit; toolbar restyles the selection; `⌫` deletes |
+| `A` | **Arrow** | Hold `⇧` to snap to 45° angles |
+| `R` | **Rectangle** | Hold `⇧` for a square |
+| `O` | **Ellipse** | Hold `⇧` for a circle |
+| `P` | **Pen** | Freehand stroke |
+| `H` | **Highlight** | Translucent marker with its own color (yellow by default) and width |
+| `T` | **Text** | Click to place; sizes `18` / `26` / `42`; `Esc` or click outside commits |
+| `B` | **Pixelate** | Drag to obscure a region; hold `⇧` for a square; moving/resizing re-pixelates |
+| `C` | **Crop** | Drag to crop; hold `⇧` for a square; fully undoable |
+
+### Export & canvas shortcuts
+
+- `↩` (Return) / **Done** — runs your configured **Editor “Done”** action (default: copy to clipboard) and closes the window
+- `⌘C` / **Copy** — copies the rendered image to the clipboard without closing
+- `⌘S` / **Save** — saves to your screenshots folder without closing
+- `⇧⌘S` — **Save As…** to choose a folder and filename
+- `⌘Z` / `⇧⌘Z` — undo / redo (annotations, transforms, and crops)
+- **Pinch** on trackpad — zoom canvas (10%–800%)
+- `Esc` — deselects the current mark, or closes the editor
+- `⌘W` — closes the editor (asks before discarding unexported edits unless turned off in Settings)
+- `⌘,` — opens **Settings**
+
+## Settings & output
+
+Open **Settings…** from the menu bar icon, or press `⌘,` in an editor window:
+
+- **Shortcuts:** Click any shortcut to record a new combo (`⌘`, `⌥`, or `⌃` plus a key, or any function key `F1`–`F20`), click `×` to clear it, or click **Unassign system** to resolve a macOS conflict.
+- **Workflow:** Choose what happens **After capture** (*Open editor*, *Copy to clipboard*, *Save to folder*, *Copy and save*), what **Editor “Done”** does, and whether to confirm before closing an unexported editor.
+- **Saving:** Screenshots save to `~/Documents/ScreenShots` by default as lossless **WebP** (default), **PNG**, or **JPEG**. Saved files preserve color profiles and Retina DPI, use timestamped non-clashing filenames, and are tagged for Spotlight as macOS screenshots. Clipboard copies include PNG and TIFF at logical Retina size.
+- **Menu bar & Dock:** ScreenShotter lives in the menu bar and only appears in the Dock while an editor window is open. You can enable **Launch at login** (starts quietly without opening Settings) or turn off **Show in menu bar** (reopen ScreenShotter or press `⌘,` in an editor to return to Settings).
+
+## Troubleshooting
+
+### Screen Recording permission fails after updating or switching builds
+
+macOS binds Screen Recording permission to the app's code signature. Switching to a differently signed or ad-hoc build can leave ScreenShotter toggled on in System Settings while captures still fail, and toggling it off and on often does not clear the stale entry.
+
+1. Trigger any capture and click **Reset Permission…** in the error dialog. This clears *only* ScreenShotter's Screen Recording entry—other apps are untouched.
+2. Click **Open System Settings** in the next dialog and enable ScreenShotter. If it isn't listed, click **+** and select the app at the path shown in the dialog.
+3. Save any open screenshots, then quit and relaunch ScreenShotter.
+
+If resetting fails, open **System Settings → Privacy & Security → Screen & System Audio Recording**, remove ScreenShotter with **−**, add it back with **+**, enable it, and relaunch.
+
+### First text/QR capture takes a moment
+
+macOS compiles Vision's on-device OCR model into the app's caches folder on first use (roughly 30 seconds) and may purge it later to reclaim space. ScreenShotter pre-warms the model in the background at launch and after cache purges; if you run an OCR capture before compilation finishes, a notification lets you know it's preparing.
+
+## Build from source
+
+Requires macOS 14+ and a Swift 6.2 toolchain (Xcode). With [`just`](https://github.com/casey/just):
 
 ```sh
 just run       # build build/ScreenShotter.app and launch it
 just install   # copy to /Applications and launch
-just test      # image rendering, export, OCR/QR, and crop regression checks
+just test      # run image, export, OCR/QR, editor, and permission tests
 ```
 
-The OCR/QR tests require access to macOS Vision and Core Image services; run them
-from a normal local terminal rather than a restricted shell sandbox.
+See [docs/development.md](docs/development.md) for direct `swift` / script commands, code signing details, notarization, releases, and project layout.
 
-On launch macOS asks for **Screen & System Audio Recording** permission
-(System Settings → Privacy & Security). Every capture mode needs it, not just
-screen recording. Relaunch the app after granting it.
+## License
 
-The build script signs with your "Apple Development" identity if one exists, so
-the permission survives rebuilds. Set `SIGN_IDENTITY=-` for ad-hoc signing (you
-will then need to re-grant the permission after every rebuild).
-
-## Screen Recording permission after switching builds
-
-macOS ties Screen Recording permission to the app’s signature. Installing another
-ad-hoc build can leave ScreenShotter enabled in System Settings while captures
-still fail. Toggling the existing permission off and on may not fix it.
-
-Try a capture and choose **Reset Permission…** in the error dialog. This clears
-only ScreenShotter’s Screen Recording permission. Open System Settings from the
-next dialog, enable ScreenShotter, and relaunch it. If it isn’t listed, click **+**
-and select the app at the path shown in the dialog. Save open screenshots before
-restarting.
+[MIT](LICENSE)
